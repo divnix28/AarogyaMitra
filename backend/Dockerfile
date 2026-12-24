@@ -4,11 +4,12 @@ FROM python:3.12-slim
 WORKDIR /app
 
 # Install dependencies
-COPY requirements.txt .
+COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy application code
-COPY . .
+# Copy application code and shared channel adapters
+COPY backend/ .
+COPY channel_adaptor/ ./channel_adaptor/
 
 # Expose FastAPI port
 EXPOSE 8000

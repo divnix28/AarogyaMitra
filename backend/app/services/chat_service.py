@@ -60,8 +60,9 @@ def generate_llm_response(user_message, context, intent):
         return f"[LLM ERROR] System processed: '{user_message}'. Evidence: {context}"
 
 def get_rasa_intent(user_message):
+    rasa_url = os.getenv("RASA_URL", "http://localhost:5005").rstrip("/")
     try:
-        resp = requests.post("http://localhost:5005/model/parse", json={"text": user_message}, timeout=3)
+        resp = requests.post(f"{rasa_url}/model/parse", json={"text": user_message}, timeout=3)
         if resp.status_code == 200:
             return resp.json().get("intent", {}).get("name", "disease_awareness")
     except Exception:
@@ -86,8 +87,22 @@ def process_chat_pipeline(request_data):
                 "sources": []
             }
 
+        if not safety_response.is_safe and safety_response.risk_level == RiskLevel.INSUFFICIENT_CONTEXT:
+            return {
+                "message": safety_response.escalation_message,
+                "intent": "insufficient_context",
+                "confidence": 0.0,
+                "action": "ESCALATE_TO_HUMAN",
+                "hrrs_score": 0,
+                "sources": []
+            }
+
         # 2. NLU
         intent_name = get_rasa_intent(user_message)
+
+        # Re-check safety with the detected intent so high-risk intents are blocked
+        safety_request = SafetyValidationRequest(user_message=user_message, intent=intent_name)
+        safety_response = validator.validate(safety_request)
         
         # 3. HRRS SCORING
         factors = HRRSFactors(

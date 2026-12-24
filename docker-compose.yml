@@ -3,7 +3,8 @@ version: '3.8'
 services:
   backend:
     build:
-      context: ./backend
+      context: .
+      dockerfile: backend/Dockerfile
     container_name: aarogyamitra_backend
     ports:
       - "8000:8000"
@@ -12,6 +13,7 @@ services:
       - RASA_URL=http://rasa:5005
     volumes:
       - ./backend:/app
+      - ./channel_adaptor:/app/channel_adaptor
     depends_on:
       - rasa
 

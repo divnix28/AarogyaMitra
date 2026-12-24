@@ -4,6 +4,12 @@ import jwt
 from passlib.context import CryptContext
 import os
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 # Uses the SECRET_KEY from your .env file
 SECRET_KEY = os.getenv("SECRET_KEY", "insecure_default_hackathon_key")
 ALGORITHM = "HS256"

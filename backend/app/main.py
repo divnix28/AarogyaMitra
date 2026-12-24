@@ -3,6 +3,12 @@ import os
 import datetime
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "../../")))
 
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.routes import chat, auth, analytics  # Added analytics here
@@ -30,3 +36,4 @@ Base.metadata.create_all(bind=engine)
 app.include_router(chat.router, prefix="/api/v1/chat", tags=["chat"])
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["auth"])
 app.include_router(analytics.router, prefix="/api/v1/analytics", tags=["analytics"]) # Mount new route
+app.include_router(whatsapp_router)

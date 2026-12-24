@@ -14,7 +14,7 @@ class AdaptiveLearningProfile(Base):
     behaviour_stage = Column(String, default="awareness")
     misconceptions_tracked = Column(JSON, default=list)
     retention_score = Column(Float, default=0.0)
-    last_interaction = Column(DateTime, default=datetime.datetime.now(datetime.timezone.utc))
+    last_interaction = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc))
 
 class TeachBackAttempt(Base):
     __tablename__ = "teachback_attempts"
@@ -23,4 +23,4 @@ class TeachBackAttempt(Base):
     user_id = Column(String, index=True)
     topic = Column(String, index=True)
     understanding_status = Column(String)
-    timestamp = Column(DateTime, default=datetime.datetime.now(datetime.timezone.utc))
+    timestamp = Column(DateTime, default=lambda: datetime.datetime.now(datetime.timezone.utc))

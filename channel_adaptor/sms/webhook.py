@@ -45,7 +45,7 @@ async def sms_webhook(request: Request):
         return {
             "status": "received",
             "user_id": message.user_id,
-            "text": message.text,
+            "text": message.message,
             "channel": message.channel,
         }
 
